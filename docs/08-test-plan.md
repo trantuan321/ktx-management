@@ -1,13 +1,13 @@
-# Kế hoạch kiểm thử & kết quả kiểm thử Sprint 1
+# Kế hoạch kiểm thử & kết quả kiểm thử (Sprint 1–2)
 
 | Thông tin | Nội dung |
 |---|---|
 | Dự án | Hệ thống Quản lý Ký túc xá (QLKTX) |
-| Sprint | Sprint 1 (27/10 – 09/11/2026) |
+| Sprint | Sprint 1 (27/10 – 09/11/2026) · Sprint 2 (10/11 – 23/11/2026) |
 | Người phụ trách | Phạm Mạnh Hùng |
-| Phiên bản tài liệu | 1.0 – 09/11/2026 |
+| Phiên bản tài liệu | 2.0 – 23/11/2026 |
 | Công cụ | `node --test` (built-in), `fetch`, SQLite tạm |
-| Kết quả tổng hợp | **6/6 test tích hợp PASS** · kiểm thử thủ công 18/18 PASS |
+| Kết quả tổng hợp | **12/12 test tích hợp PASS** · kiểm thử thủ công **33/33 PASS** |
 
 ## 1. Mục tiêu kiểm thử
 
@@ -16,16 +16,21 @@
 3. Xác nhận tra cứu sinh viên theo MSSV, họ tên, lớp.
 4. Xác nhận luồng gửi đơn → duyệt → gán giường chạy đúng.
 5. Xác nhận hệ thống **chặn xếp trùng giường** và **chặn xếp vào phòng đầy/bảo trì**.
-6. Xác nhận luồng demo Sprint 1 chạy trọn vẹn, không lỗi nghiêm trọng.
+6. **Sprint 2:** xác nhận vòng đời hợp đồng (gia hạn, chuyển phòng, trả phòng) và lịch sử.
+7. **Sprint 2:** xác nhận công thức tiền phòng/điện/nước, chốt kỳ và thu tiền.
+8. **Sprint 2:** xác nhận thông báo theo đối tượng và luồng sửa chữa.
+9. **Sprint 2:** xác nhận điều kiện nhượng chỗ và cập nhật giường/hợp đồng khi duyệt.
+10. **Sprint 2:** xác nhận dashboard và file Excel xuất đúng định dạng.
 
 ## 2. Phạm vi kiểm thử
 
 | Trong phạm vi | Ngoài phạm vi |
 |---|---|
-| API: auth, buildings, rooms, beds, students, applications, users, stats | Hợp đồng, hóa đơn, thông báo (Sprint 2) |
-| Giao diện: 9 trang React + layout + menu theo vai trò | Kiểm thử tải (load test) quy mô lớn |
-| CSDL: ràng buộc, unique index, transaction | Kiểm thử bảo mật chuyên sâu (pen-test) |
-| Luồng end-to-end đăng ký & xếp chỗ | Đa ngôn ngữ, trình duyệt cũ |
+| API: auth, buildings, rooms, beds, students, applications, users, stats | Kiểm thử tải (load test) quy mô lớn |
+| API Sprint 2: contracts, invoices, transfers, notifications, maintenance, reports | Kiểm thử bảo mật chuyên sâu (pen-test) |
+| Giao diện: 14 trang React + layout + menu theo vai trò | Đa ngôn ngữ, trình duyệt cũ |
+| CSDL: ràng buộc, unique index, transaction nhiều bước | Gửi email/SMS thật |
+| Luồng end-to-end đăng ký, hợp đồng, hóa đơn, nhượng chỗ | Thanh toán trực tuyến |
 
 ## 3. Môi trường kiểm thử
 
@@ -44,17 +49,19 @@
 
 ```mermaid
 flowchart LR
-    A[Kiểm thử đơn vị<br/>hàm auth, validate] --> B[Kiểm thử tích hợp API<br/>node --test + fetch]
+    A[Kiểm thử đơn vị<br/>hàm auth, finance, validate] --> B[Kiểm thử tích hợp API<br/>node --test + fetch]
     B --> C[Kiểm thử giao diện thủ công<br/>theo checklist]
     C --> D[Kiểm thử luồng demo<br/>end-to-end]
     D --> E[Regression trước báo cáo]
 ```
 
-- **Tự động:** 6 test tích hợp bao phủ toàn bộ API Sprint 1, chạy bằng một lệnh.
-- **Thủ công:** checklist 18 mục trên giao diện thật, thực hiện trước buổi demo.
+- **Tự động:** 12 test tích hợp bao phủ API Sprint 1 và Sprint 2, chạy bằng một lệnh.
+- **Thủ công:** checklist 33 mục trên giao diện thật, thực hiện trước buổi demo.
 - **Regression:** chạy lại `npm test` + `npm run build` sau mỗi thay đổi lớn.
 
 ## 5. Ánh xạ Acceptance Criteria → Test case
+
+### 5.1. Sprint 1
 
 | Task | Acceptance criteria | Test case |
 |---|---|---|
@@ -68,6 +75,20 @@ flowchart LR
 | 1.7 | Từ chối/hủy đơn | TC-17 |
 | 1.8 | Chạy trọn luồng demo không lỗi nghiêm trọng | TC-18 + kịch bản demo |
 
+### 5.2. Sprint 2
+
+| Task | Acceptance criteria | Test case |
+|---|---|---|
+| 2.1–2.2 | Quy tắc và thiết kế nhượng chỗ được tài liệu hóa | Review `docs/11`, `docs/12` |
+| 2.3 | Hợp đồng: xem, gia hạn, chuyển phòng, trả phòng, lịch sử | Test 7 |
+| 2.3 | Chặn trả phòng khi còn nợ | Test 7 (nhánh `force`) |
+| 2.4 | Tính đúng tiền phòng/điện/nước | Test 8 |
+| 2.4 | Chốt kỳ, thu tiền, phân quyền hóa đơn | Test 8 |
+| 2.5 | Thông báo theo đối tượng | Test 9 |
+| 2.5 | Sửa chữa: SV gửi, QL cập nhật | Test 10 |
+| 2.6 | Dashboard Sprint 2 + Excel 6 sheet | Test 12 |
+| 2.7 | Nhượng chỗ: chặn điều kiện sai, duyệt cập nhật giường/hợp đồng | Test 11 |
+
 ## 6. Kiểm thử tích hợp tự động
 
 ### 6.1. Danh sách test
@@ -78,8 +99,14 @@ flowchart LR
 | 2 | Phân quyền theo vai trò | SV tạo tòa nhà → 403; manager xem users → 403; admin xem users → 200; không token → 401 | ✅ PASS |
 | 3 | CRUD tòa nhà – phòng – giường & phòng trống | Tạo tòa nhà, tạo phòng 2 giường, lọc `available=true`, thêm giường vượt sức chứa → 409, sửa phòng, xóa phòng | ✅ PASS |
 | 4 | CRUD hồ sơ sinh viên & tra cứu | Tạo SV, tìm theo MSSV/tên/lớp, trùng MSSV → 409, sửa, xóa | ✅ PASS |
-| 5 | Luồng đăng ký & xếp chỗ, chống trùng | SV gửi đơn, chặn 2 đơn chờ, duyệt gán giường, giường → `occupied`, SV thấy phòng, duyệt lại cùng giường → 409, SV gọi API duyệt → 403, từ chối, gửi lại đơn, cô lập dữ liệu giữa 2 SV | ✅ PASS |
+| 5 | Luồng đăng ký & xếp chỗ, chống trùng | SV gửi đơn, chặn 2 đơn chờ, duyệt gán giường, giường → `occupied`, SV thấy phòng, duyệt lại cùng giường → 409, SV gọi API duyệt → 403, từ chối, gửi lại đơn | ✅ PASS |
 | 6 | Thống kê, quản lý tài khoản, reset mật khẩu | `/stats` trả số liệu; admin tìm user, reset mật khẩu, login mật khẩu mới; username trùng → 409 | ✅ PASS |
+| 7 | Hợp đồng: xem, gia hạn, chuyển phòng, trả phòng, lịch sử | Tạo hợp đồng, gia hạn đổi `end_date`, chuyển phòng cập nhật giường, trả phòng giải phóng giường, lịch sử có đủ sự kiện, chặn trả phòng khi còn nợ | ✅ PASS |
+| 8 | Hóa đơn: tính tiền phòng/điện/nước, thanh toán, phân quyền | Tạo hóa đơn tính đúng công thức, trùng kỳ → 409, chốt kỳ hàng loạt, thu tiền đổi `paid`, SV chỉ thấy hóa đơn của mình | ✅ PASS |
+| 9 | Thông báo: quản lý đăng, sinh viên nhận, phân quyền | Manager tạo/sửa/xóa, SV chỉ thấy `all` + `student`, SV tạo → 403 | ✅ PASS |
+| 10 | Sửa chữa: SV gửi, QL cập nhật | SV gửi yêu cầu, QL đổi trạng thái + phản hồi, SV không cập nhật được → 403 | ✅ PASS |
+| 11 | Nhượng chỗ: chặn điều kiện sai, duyệt, cập nhật giường/hợp đồng | Chặn nhượng khi có nợ/khác giới tính/người nhận đã có chỗ; duyệt → hợp đồng cũ `terminated`, hợp đồng mới `active`, giường chuyển, 2 sự kiện lịch sử | ✅ PASS |
+| 12 | Dashboard Sprint 2 và xuất Excel | `/stats` có chỉ số Sprint 2; `/reports/excel` trả file `.xlsx` 6 sheet, đúng content-type | ✅ PASS |
 
 ### 6.2. Kết quả chạy thực tế
 
@@ -87,17 +114,23 @@ flowchart LR
 > server@1.0.0 test
 > node --test
 
-✔ 1. Đăng nhập 3 vai trò và từ chối mật khẩu sai (183.8ms)
-✔ 2. Phân quyền: chỉ thấy/được làm đúng chức năng của vai trò (37.4ms)
-✔ 3. CRUD tòa nhà – phòng – giường và tìm phòng trống (83.6ms)
-✔ 4. CRUD hồ sơ sinh viên và tra cứu theo MSSV / tên / lớp (76.1ms)
-✔ 5. Luồng đăng ký ở & xếp chỗ: gửi đơn, duyệt, gán giường, chống trùng (325.1ms)
-✔ 6. Thống kê, quản lý tài khoản và đặt lại mật khẩu (112.8ms)
+✔ 1. Đăng nhập 3 vai trò và từ chối mật khẩu sai (195.6ms)
+✔ 2. Phân quyền: chỉ thấy/được làm đúng chức năng của vai trò (79.6ms)
+✔ 3. CRUD tòa nhà – phòng – giường và tìm phòng trống (65.0ms)
+✔ 4. CRUD hồ sơ sinh viên và tra cứu theo MSSV / tên / lớp (101.3ms)
+✔ 5. Luồng đăng ký ở & xếp chỗ: gửi đơn, duyệt, gán giường, chống trùng (446.5ms)
+✔ 6. Thống kê, quản lý tài khoản và đặt lại mật khẩu (149.9ms)
+✔ 7. Hợp đồng: xem, gia hạn, chuyển phòng, trả phòng và lưu lịch sử (303.3ms)
+✔ 8. Hóa đơn: tính tiền phòng/điện/nước, thanh toán và phân quyền (111.8ms)
+✔ 9. Thông báo: quản lý đăng, sinh viên nhận và phân quyền (55.0ms)
+✔ 10. Yêu cầu sửa chữa: sinh viên gửi, quản lý cập nhật trạng thái (143.7ms)
+✔ 11. Nhượng chỗ: chặn điều kiện sai, duyệt và cập nhật giường/hợp đồng (190.8ms)
+✔ 12. Dashboard Sprint 2 và xuất Excel (78.5ms)
 
-ℹ tests 6
-ℹ pass 6
+ℹ tests 12
+ℹ pass 12
 ℹ fail 0
-ℹ duration_ms 1666.3
+ℹ duration_ms 8060.8
 ```
 
 ### 6.3. Các trường hợp biên đã kiểm tra
@@ -120,8 +153,20 @@ flowchart LR
 | Duyệt đơn vào phòng bảo trì | 409 | ✅ |
 | Sinh viên xem đơn của người khác | 403 | ✅ |
 | Admin tự xóa/khóa chính mình | 403 | ✅ |
+| Tạo hóa đơn trùng kỳ của cùng hợp đồng | 409 | ✅ |
+| Trả phòng khi còn hóa đơn chưa thu | 409 (trừ khi `force: true`) | ✅ |
+| Nhượng chỗ khi người nhượng còn nợ | 409 | ✅ |
+| Nhượng chỗ khác giới tính tòa | 409 | ✅ |
+| Nhượng chỗ cho người đã có giường | 409 | ✅ |
+| Duyệt yêu cầu nhượng đã xử lý | 409 | ✅ |
+| Sinh viên hủy yêu cầu nhượng của người khác | 403 | ✅ |
+| Sinh viên tạo thông báo | 403 | ✅ |
+| Sinh viên cập nhật yêu cầu sửa chữa | 403 | ✅ |
+| Xuất Excel khi chưa đăng nhập | 401 | ✅ |
 
 ## 7. Kiểm thử giao diện thủ công (checklist)
+
+### 7.1. Sprint 1
 
 | # | Màn hình | Thao tác | Kỳ vọng | Kết quả |
 |---|---|---|---|---|
@@ -144,7 +189,29 @@ flowchart LR
 | UI-17 | Người dùng | Tạo tài khoản SV chưa liên kết | Chỉ chọn được hồ sơ chưa có tài khoản | ✅ |
 | UI-18 | Người dùng | Đặt lại mật khẩu | Đăng nhập được bằng mật khẩu mới | ✅ |
 
+### 7.2. Sprint 2
+
+| # | Màn hình | Thao tác | Kỳ vọng | Kết quả |
+|---|---|---|---|---|
+| UI-19 | Dashboard (QL) | Mở trang chủ | Thẻ hợp đồng, hóa đơn chưa thu, công nợ, sửa chữa hiển thị đúng | ✅ |
+| UI-20 | Dashboard (QL) | Bấm “Xuất Excel” | Tải file `.xlsx` 6 sheet, có định dạng tiền | ✅ |
+| UI-21 | Hợp đồng (QL) | Mở chi tiết hợp đồng | Hiện hóa đơn của hợp đồng + lịch sử sự kiện | ✅ |
+| UI-22 | Hợp đồng (QL) | Gia hạn hợp đồng | Ngày kết thúc mới, có sự kiện “Gia hạn” | ✅ |
+| UI-23 | Hợp đồng (QL) | Trả phòng khi còn nợ | Báo lỗi, cho phép xác nhận cưỡng bức | ✅ |
+| UI-24 | Hóa đơn (QL) | Chốt kỳ tháng hiện tại | Tạo hóa đơn cho hợp đồng chưa có, bỏ qua kỳ đã có | ✅ |
+| UI-25 | Hóa đơn (QL) | Thu tiền một hóa đơn | Badge đổi “Đã thanh toán”, tổng đã thu tăng | ✅ |
+| UI-26 | Nhượng chỗ (QL) | Duyệt yêu cầu hợp lệ | Yêu cầu “Đã duyệt”, giường chuyển cho người nhận | ✅ |
+| UI-27 | Nhượng chỗ (QL) | Từ chối kèm lý do | Trạng thái “Từ chối”, hiện lý do | ✅ |
+| UI-28 | Thông báo (QL) | Đăng thông báo cho sinh viên | SV đăng nhập thấy thông báo | ✅ |
+| UI-29 | Sửa chữa (SV) | Gửi yêu cầu | Yêu cầu “Chờ xử lý” | ✅ |
+| UI-30 | Sửa chữa (QL) | Cập nhật “Hoàn thành” + phản hồi | SV thấy trạng thái và phản hồi | ✅ |
+| UI-31 | Hóa đơn (SV) | Mở trang hóa đơn | Chỉ thấy hóa đơn của mình, không có nút thu tiền | ✅ |
+| UI-32 | Hợp đồng (SV) | Mở trang hợp đồng | Chỉ thấy hợp đồng của mình, chỉ nút “Chi tiết” | ✅ |
+| UI-33 | Bảng dữ liệu | Thu nhỏ cửa sổ ~790px | Không cắt nút thao tác, bảng cuộn ngang khi cần | ✅ |
+
 ## 8. Kiểm thử luồng demo end-to-end
+
+### 8.1. Sprint 1
 
 | Bước | Thao tác | Kỳ vọng | Kết quả |
 |---|---|---|---|
@@ -159,13 +226,24 @@ flowchart LR
 | 9 | Đăng nhập lại `sv04` | Dashboard hiện phòng/giường vừa xếp | ✅ |
 | 10 | Thử duyệt đơn khác vào cùng giường | Hệ thống báo lỗi, không xếp trùng | ✅ |
 
-## 9. Mẫu bug log
+### 8.2. Sprint 2
 
-| Mã | Ngày | Màn hình | Mô tả | Mức độ | Trạng thái | Người xử lý |
-|---|---|---|---|---|---|---|
-| BUG-001 | | | | Critical / Major / Minor | Mới / Đang sửa / Đã sửa / Đóng | |
+| Bước | Thao tác | Kỳ vọng | Kết quả |
+|---|---|---|---|
+| 1 | Đăng nhập `quanly` → Hợp đồng | Thấy 4 hợp đồng, công nợ đúng | ✅ |
+| 2 | Mở chi tiết HD-2026-0004 | Có 2 hóa đơn + lịch sử tạo hợp đồng | ✅ |
+| 3 | Gia hạn HD-2026-0004 | Ngày kết thúc mới, lịch sử thêm sự kiện | ✅ |
+| 4 | Mở Hóa đơn → Chốt kỳ tháng hiện tại | Tạo hóa đơn mới, bỏ qua hợp đồng đã có | ✅ |
+| 5 | Thu tiền một hóa đơn | Trạng thái “Đã thanh toán” | ✅ |
+| 6 | Mở Nhượng chỗ → duyệt yêu cầu SV001 → SV005 | Hợp đồng SV001 kết thúc, SV005 nhận A101/G1 | ✅ |
+| 7 | Đăng nhập `sv05` → Hợp đồng | Thấy hợp đồng mới tại A101 · G1 | ✅ |
+| 8 | Đăng nhập `sv01` → Nhượng chỗ | Không còn giường, thấy yêu cầu đã duyệt | ✅ |
+| 9 | Đăng nhập `quanly` → Sửa chữa | Cập nhật yêu cầu “Điều hòa không mát” → Hoàn thành | ✅ |
+| 10 | Dashboard → Xuất Excel | File `.xlsx` mở được, 6 sheet đủ dữ liệu | ✅ |
 
-### Bug đã ghi nhận trong Sprint 1
+## 9. Bug log
+
+### 9.1. Sprint 1
 
 | Mã | Mô tả | Mức độ | Cách xử lý | Trạng thái |
 |---|---|---|---|---|
@@ -173,12 +251,22 @@ flowchart LR
 | BUG-002 | Seed dùng chuỗi `datetime('now', '-6 days')` làm giá trị cột thay vì biểu thức SQL | Major | Thêm hàm `daysAgo()` tính chuỗi thời gian trong JS | ✅ Đã sửa |
 | BUG-003 | Import `formatMoney` không dùng trong Dashboard gây cảnh báo lint | Minor | Xóa import thừa | ✅ Đã sửa |
 
+### 9.2. Sprint 2
+
+| Mã | Mô tả | Mức độ | Cách xử lý | Trạng thái |
+|---|---|---|---|---|
+| BUG-004 | Nút thao tác bảng Hợp đồng bị cắt ở màn hình ~936px | Major | Thêm `table-wrap tight`, xếp nút dọc (`action-group stacked`), thu gọn cột | ✅ Đã sửa |
+| BUG-005 | Bảng Hóa đơn có 9 cột gây tràn ngang | Minor | Gộp chi tiết phí vào một cột, giảm padding bảng | ✅ Đã sửa |
+| BUG-006 | Số lượng bản ghi hiện “0” trong lúc đang tải | Minor | Chỉ hiển thị pill đếm khi `loading = false` | ✅ Đã sửa |
+| BUG-007 | Mã hợp đồng dài bị xuống dòng giữa chừng | Minor | Thêm `white-space: nowrap` cho class `.mono` | ✅ Đã sửa |
+| BUG-008 | Excel xuất thiếu sheet Sửa chữa so với kế hoạch | Major | Bổ sung sheet “Sửa chữa”, kiểm tra lại content-type | ✅ Đã sửa |
+
 ## 10. Tiêu chí thoát (Exit criteria)
 
-- [x] 100% test tích hợp pass (6/6).
+- [x] 100% test tích hợp pass (12/12).
 - [x] Không còn bug Critical/Major mở.
-- [x] Checklist giao diện 18/18 pass.
-- [x] Luồng demo end-to-end chạy trọn vẹn.
+- [x] Checklist giao diện 33/33 pass.
+- [x] Luồng demo Sprint 1 và Sprint 2 chạy trọn vẹn.
 - [x] `npm run build` thành công, không lỗi biên dịch.
 - [x] Tài liệu kiểm thử được cập nhật cùng kết quả thực tế.
 
@@ -189,5 +277,5 @@ flowchart LR
 | Dữ liệu demo bị thay đổi sau nhiều lần thử | Chạy `npm run seed` để tạo lại dữ liệu trước demo |
 | Test ảnh hưởng DB thật | Dùng `DB_PATH` trỏ file tạm, xóa sau khi chạy |
 | Môi trường thành viên khác phiên bản Node | Yêu cầu Node >= 22.5 (có `node:sqlite`); ghi trong README |
+| Đơn giá điện/nước khác giữa các máy | Test tính theo đơn giá truyền vào, không phụ thuộc env |
 | Demo lỗi mạng/localhost | Chuẩn bị sẵn video quay luồng demo dự phòng |
-
