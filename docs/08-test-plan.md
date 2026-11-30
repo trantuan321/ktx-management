@@ -190,3 +190,4 @@ flowchart LR
 | Test ảnh hưởng DB thật | Dùng `DB_PATH` trỏ file tạm, xóa sau khi chạy |
 | Môi trường thành viên khác phiên bản Node | Yêu cầu Node >= 22.5 (có `node:sqlite`); ghi trong README |
 | Demo lỗi mạng/localhost | Chuẩn bị sẵn video quay luồng demo dự phòng |
+
